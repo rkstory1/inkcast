@@ -62,3 +62,21 @@ lift: 0` in a shot's grade to keep a real fire or lamp orange.
 Big all-caps captions read as a meme edit. The style uses golden yellow sentence case with a dark outline, about
 74 px at 1080 wide, at 76% down, two or three words. A chunk ends at punctuation even when a closing quote follows
 (`father."`), so two sentences never share a caption.
+
+## Long chats drift: start a new chat every 12 to 15 frames, with reference pictures
+After about 15 pictures in one chat, ChatGPT first slid to landscape, then (asked to redraw tall) slid into a
+realistic oil-painting look with a brown-haired boy. The fix that worked: a new chat whose first message attaches two
+of the best frames so far (a close-up of the hero and a two-shot), says "match their drawing style exactly", then
+repeats the STYLE and CAST paragraphs. Every later message starts "Same style as the attached pictures and same cast.
+Tall vertical portrait image. Frame NN: ...". Check each batch on a contact sheet next to an early frame.
+
+## Small figures against bright skies: the fast cut-out misses them
+The last shot of the demo (a small boy on a porch against a sunset) came out with only scraps of the boy kept, so the
+set showed a faint ghost where he had been and the boy was gone. `layers.py` now measures how solid the cut-out is
+(the share of the cut region that is fully opaque) and, below 0.6, runs BiRefNet and keeps the better one (0.01 vs
+0.97 here). Force it with `LAYER_ARGS="--model birefnet"`.
+
+## Crowds and close props have no subject
+A crowd close-up came back with the cut-out covering the whole picture, and the filled set behind it was mush.
+`layers.py` warns when the cut-out covers more than 80% of the frame. A big face close-up is fine; a crowd shows smears between the people: split it with `--no-char` and add
+`{"noChar":true}` to its shots.

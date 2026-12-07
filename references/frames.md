@@ -31,3 +31,5 @@ Save each as `frames/NN.png` at full size (about 940x1670 from ChatGPT; layers.p
 Chrome, read the image's blob URL from the page and save it with a download link, then move it from Downloads.
 Check every 6 to 8 frames on a sheet: faces, ages and clothes the same, no text, no extra fingers on close-up hands.
 Regenerate a broken frame in the same chat ("Frame NN again: ..."). Check the size of every download: a wide or square one goes back with "Redraw Frame NN as a tall vertical portrait image (2:3), same scene, same style."
+
+New chat every 12 to 15 frames: attach two of the best frames so far, say "match their drawing style exactly", paste STYLE and CAST again, then go on. A long chat drifts to landscape and to a painted, realistic look (see lessons.md).

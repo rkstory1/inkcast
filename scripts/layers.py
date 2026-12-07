@@ -141,6 +141,17 @@ def main():
         m = cv2.resize(cv2.imread(a.keep_mask, cv2.IMREAD_GRAYSCALE), (w, h)).astype(np.float32) / 255
     else:
         m = cut_mask(rgb, 'birefnet' if a.model == 'birefnet' else 'isnet')
+        solid = float((m > 0.65).sum()) / max(1.0, float((m > 0.2).sum()))
+        if a.model == 'isnet' and solid < 0.6 and os.path.exists(os.path.join(M, 'birefnet.onnx')):
+            # a patchy cut-out (small figure, busy or bright background) leaves a ghost in the set: try BiRefNet
+            m2 = cut_mask(rgb, 'birefnet')
+            s2 = float((m2 > 0.65).sum()) / max(1.0, float((m2 > 0.2).sum()))
+            print(f'patchy cut-out ({solid:.2f} solid), BiRefNet gives {s2:.2f}', flush=True)
+            if s2 > solid: m = m2
+        if (m > 0.5).mean() > 0.8:
+            print(f'WARNING the cut-out covers {(m > 0.5).mean():.0%} of {a.image}: a big close-up is fine, '
+                  'but a crowd or a close prop is not: if its shots look smeared on the sheet, split it with LAYER_ARGS=--no-char '
+                  'and add {"noChar":true} to its shots.', flush=True)
     # character alpha: crisp but anti-aliased edge
     alpha = np.clip((m - 0.35) / 0.3, 0, 1)
     alpha = cv2.GaussianBlur(alpha, (0, 0), 0.8)
