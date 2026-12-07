@@ -14,7 +14,7 @@ It looks like animation, not a slideshow with a zoom. No paid video model.
 
 Claude guides you through every step and waits for your OK:
 
-1. **Setup**: Node, ffmpeg, Python packages, five free models (cut-out, depth, inpainting, faces, sharpening), Remotion and three.js.
+1. **Setup**: Node, ffmpeg, Python packages, six free models (two cut-outs, depth, inpainting, faces, sharpening), Remotion and three.js.
 2. **Pitch**: a true story with a shocking start and a twist in the present, checked against YouTube for copies, 3 titles.
 3. **Script**: cold open, the wound, the vow, the grind, the test, the name, the payoff, the twist. Facts checked;
    legends are called legends.

@@ -22,6 +22,7 @@ MODELS=(
   "depth-v2-small.onnx|https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx|how far away every pixel is (99 MB)"
   "yunet.onnx|https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx|finds faces, so close-ups land on them (0.2 MB)"
   "lama.onnx|https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx|paints the background back in behind the character (208 MB)"
+  "birefnet.onnx|$R/BiRefNet-general-epoch_244.onnx|a sharper cut-out, used when a small figure gets cut out badly (973 MB)"
 )
 ESR=https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424
 

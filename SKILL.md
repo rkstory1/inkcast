@@ -45,8 +45,8 @@ Paths: `SKILL` = this skill's folder. Shorts live in `$INKCAST_HOME` (default `~
    - **Node.js 20+, Remotion and three.js**: the video engine (React rendered to frames) and the 3D camera.
    - **ffmpeg**: cuts, mixes and encodes audio and video.
    - **Python 3.9 to 3.13** in `~/.inkcast/venv` with numpy, OpenCV, onnxruntime and faster-whisper.
-   - **Free models** in `~/.inkcast/models` (about 500 MB, downloaded once): isnet-anime (cuts the character out of
-     a drawing), Depth Anything V2 small (how far away every pixel is), LaMa (paints the background back in behind the
+   - **Free models** in `~/.inkcast/models` (about 1.5 GB, downloaded once): isnet-anime (cuts the character out of
+     a drawing), BiRefNet (a sharper cut-out, used by itself when a small figure comes out patchy), Depth Anything V2 small (how far away every pixel is), LaMa (paints the background back in behind the
      character), YuNet (finds faces for close-ups) and Real-ESRGAN anime (sharpens the picture 2x). All run offline.
    Then `bash SKILL/scripts/setup.sh install`. On a Mac without Homebrew the script prints the official command; it
    needs the user's password, so the user runs it in their own terminal. Linux: it prints the apt line. Windows: WSL.
