@@ -1,0 +1,40 @@
+// node render.mjs [scale] -> out/master-<scale>x.mp4   (1 = 1080x1920, the upload size; 2 = 2160x3840; 0.5 = a quick preview)
+// Renders 20 s segments, each checked for one-frame flashes (flicker.py) and retried up to TRIES times, keeping the
+// cleanest. Segments already done are skipped, so it can be re-run after a stop. Joined without re-encoding.
+// Env: CONC (parallel frames, default 2), TRIES (default 2), GL (angle; swangle if the GPU path fails), ONLY=<start frame>.
+import { bundle } from '@remotion/bundler';
+import { renderMedia, selectComposition } from '@remotion/renderer';
+import { execFileSync } from 'child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
+import path from 'path';
+const CUT = JSON.parse(readFileSync('src/cut.json', 'utf8'));
+const scale = +(process.argv[2] || 1), SEG = 600, total = Math.ceil(CUT.end * 30);
+const dir = `out/seg-${scale}x`; mkdirSync(dir, { recursive: true });
+const pad = (n) => String(n).padStart(5, '0');
+const PY = process.env.PY || path.join(process.env.HOME, '.inkcast/venv/bin/python');
+const FLICK = process.env.FLICKER || path.join(process.env.HOME, '.claude/skills/inkcast/scripts/flicker.py');
+const flashes = (f) => (process.env.NOFLASH || !existsSync(FLICK)) ? 0 : +execFileSync(PY, [FLICK, f]).toString().split('\n')[0].split(',')[1].trim().split(' ')[0];
+const segs = []; for (let s = 0; s < total; s += SEG) segs.push([s, Math.min(s + SEG, total) - 1]);
+const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+const bx = { chromiumOptions: { gl: process.env.GL || 'angle' } };
+const composition = await selectComposition({ serveUrl, id: process.env.ID || 'Video', ...bx });
+const only = process.env.ONLY ? +process.env.ONLY : null;
+for (const [s, e] of segs) {
+  if (only !== null && s !== only) continue;
+  const f = `${dir}/s${pad(s)}-${pad(e)}.mp4`, mark = f.replace('.mp4', '.flashes');
+  if (existsSync(f) && existsSync(mark)) continue;
+  let best = Infinity;
+  for (let t = 0; t < +(process.env.TRIES || 2) && best > 0; t++) {
+    const tmp = f.replace('.mp4', '.try.mp4');
+    await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: tmp, frameRange: [s, e], scale, crf: scale >= 2 ? 16 : 15,
+      muted: true, concurrency: +(process.env.CONC || 2), logLevel: 'error', overwrite: true, timeoutInMilliseconds: 120000, ...bx });
+    const n = flashes(tmp);
+    console.log(`frames ${s}-${e} try ${t + 1}: ${n} flashes`);
+    if (n < best) { best = n; renameSync(tmp, f); } else rmSync(tmp);
+  }
+  writeFileSync(mark, String(best));
+}
+if (only !== null) process.exit(0);
+writeFileSync('out/segs.txt', segs.map(([s, e]) => `file '${path.resolve(`${dir}/s${pad(s)}-${pad(e)}.mp4`)}'`).join('\n'));
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'out/segs.txt', '-c', 'copy', `out/master-${scale}x.mp4`], { stdio: 'inherit' });
+console.log('done', `out/master-${scale}x.mp4`);

@@ -1,0 +1,8 @@
+# file            cue word    offset  gain dB
+sfx/shot.wav      shoot       0       0
+sfx/whoosh.wav    fifteen,    -0.3    -6
+sfx/shot.wav      outshoots   0.1     -6
+sfx/whoosh.wav    hunt        -0.4    -6
+sfx/shot.wav      father.     0       -2
+sfx/crowd7.wav    scores,     0       -2
+sfx/crowd7.wav    cheers      0       0

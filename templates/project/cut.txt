@@ -1,0 +1,52 @@
+# frame  move  cue word  [extras]
+01 push      ^
+02 low       riders
+03 facein    farmhouse.
+04 pushfast  And   {"shake":[[0.55,1.6]],"flash":[0.55]}
+05 push      dead,  {"noChar":true}
+05 hold      porch.  {"grade":{"sat":0.85},"noChar":true}
+06 push      His
+07 facein    eight
+07 face      sees    {"to":{"zoom":2.1}}
+08 pull      Days
+09 face      Mose
+08 orbitR    finds
+10 push      teaches
+09 facein    Then
+09 face      curse   {"to":{"zoom":2.0},"drift":1.6}
+11 facein    avenge
+12 push      revolver
+12 tilt      heavy
+13 pushfast  practices {"shake":[[0.3,0.8]],"flash":[0.3]}
+14 truckR    Every
+15 pull      For
+16 rise      At
+16 push      Fort
+17 orbitL    young
+18 face      So
+19 truckL    soldiers {"shake":[[0.6,0.6]]}
+19 pushfast  And  {"shake":[[0.2,1.2]],"flash":[0.2]}
+20 push      every
+21 pushfast  one   {"shake":[[0.1,0.7]]}
+22 face      colonel
+22 push      gives
+23 low       Pistol
+24 truckR    Then
+25 push      One
+26 rise      tracks
+27 pushfast  men  {"shake":[[0.6,1.0]]}
+28 pushfast  father.  {"shake":[[0.05,1.8]],"flash":[0.05]}
+29 truckL    By
+29 pull      not
+30 push      That's
+30 facein    Historians  {"at":[0.5,0.55]}
+31 rise      becomes
+32 push      blacksmith.  {"shake":[[0.3,0.5],[0.9,0.5]]}
+33 push      dies
+33 facein    1958,
+34 rise      But
+34 push      Every
+35 orbitR    cowboy
+36 pushfast  whole  {"shake":[[0.2,0.6]]}
+37 low       name.
+38 pull      boy

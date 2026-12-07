@@ -1,0 +1,6 @@
+node_modules
+templates/remotion/node_modules
+templates/remotion/out
+templates/remotion/public
+.DS_Store
+__pycache__
