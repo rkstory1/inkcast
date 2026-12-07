@@ -26,7 +26,17 @@ const pad = (n) => String(n).padStart(5, '0');
 const PY = process.env.PY || path.join(process.env.HOME, '.inkcast/venv/bin/python');
 const FLICK = process.env.FLICKER || path.join(process.env.HOME, '.claude/skills/inkcast/scripts/flicker.py');
 if (!process.env.NOFLASH && !existsSync(FLICK)) console.warn(`WARNING flash check is OFF: ${FLICK} not found. Install the skill or set FLICKER=/path/to/flicker.py`);
-const flashes = (f) => (process.env.NOFLASH || !existsSync(FLICK)) ? 0 : +execFileSync(PY, [FLICK, f]).toString().split('\n')[0].split(',')[1].trim().split(' ')[0];
+// planned hits (muzzle flashes and camera shakes from cut.txt) are not glitches: their frames are left out of the count
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+const planned = new Set((CUT.shots || []).flatMap((sh) => [
+  ...(sh.flash || []).flatMap((t) => { const c = Math.round((sh.s + t) * 30); return range(c - 2, c + 8); }),
+  ...(sh.shake || []).flatMap(([t, d]) => range(Math.round((sh.s + t) * 30) - 2, Math.round((sh.s + t + d) * 30) + 2)),
+]));
+const flashes = (f, s0 = 0) => {
+  if (process.env.NOFLASH || !existsSync(FLICK)) return 0;
+  const lines = execFileSync(PY, [FLICK, f]).toString().trim().split('\n').slice(1);
+  return lines.filter((l) => !planned.has(s0 + +l.replace(/[()]/g, '').split(',')[0])).length;
+};
 const segs = []; for (let s = 0; s < total; s += SEG) segs.push([s, Math.min(s + SEG, total) - 1]);
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
 const bx = { chromiumOptions: { gl: process.env.GL || 'angle' } };
@@ -37,11 +47,11 @@ for (const [s, e] of segs) {
   const f = `${dir}/s${pad(s)}-${pad(e)}.mp4`, mark = f.replace('.mp4', '.flashes');
   if (existsSync(f) && existsSync(mark)) continue;
   let best = Infinity;
-  for (let t = 0; t < +(process.env.TRIES || 2) && best > 0; t++) {
+  for (let t = 0; t < +(process.env.TRIES || 4) && best > 0; t++) {
     const tmp = f.replace('.mp4', '.try.mp4');
     await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: tmp, frameRange: [s, e], scale, crf: scale >= 2 ? 16 : 15,
       muted: true, concurrency: +(process.env.CONC || 2), logLevel: 'error', overwrite: true, timeoutInMilliseconds: 120000, ...bx });
-    const n = flashes(tmp);
+    const n = flashes(tmp, s);
     console.log(`frames ${s}-${e} try ${t + 1}: ${n} flashes`);
     if (n < best) { best = n; renameSync(tmp, f); } else rmSync(tmp);
   }

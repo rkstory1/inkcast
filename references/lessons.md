@@ -86,3 +86,5 @@ Each shot loads its own pictures. On a cold cache the first frame of a shot was 
 the GPU: a black frame, then a frame without the character. `Video.tsx` mounts each shot one second early
 (`premountFor={FPS}`), so its pictures are loaded before it is on screen. Always run flicker.py on the final file;
 render.mjs warns when it cannot find flicker.py instead of passing silently.
+render.mjs leaves the planned flashes and shakes out of its count, so a segment with a real glitch is retried up to
+4 times. flicker.py on the final file still lists the planned shakes: compare the times with the shake lines in cut.txt.
