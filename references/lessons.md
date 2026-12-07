@@ -80,3 +80,9 @@ set showed a faint ghost where he had been and the boy was gone. `layers.py` now
 A crowd close-up came back with the cut-out covering the whole picture, and the filled set behind it was mush.
 `layers.py` warns when the cut-out covers more than 80% of the frame. A big face close-up is fine; a crowd shows smears between the people: split it with `--no-char` and add
 `{"noChar":true}` to its shots.
+
+## Black first frame at a cut: premount every shot
+Each shot loads its own pictures. On a cold cache the first frame of a shot was captured before its textures reached
+the GPU: a black frame, then a frame without the character. `Video.tsx` mounts each shot one second early
+(`premountFor={FPS}`), so its pictures are loaded before it is on screen. Always run flicker.py on the final file;
+render.mjs warns when it cannot find flicker.py instead of passing silently.

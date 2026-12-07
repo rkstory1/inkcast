@@ -20,7 +20,7 @@ export const Video: React.FC<{ captions?: boolean }> = ({ captions = true }) => 
       const from = Math.round(sh.s * FPS), to = Math.round(sh.e * FPS);
       const [a, b, ease] = MOVES[sh.move || 'push'] || MOVES.push;
       const { img, s, e, move, ...extra } = sh;
-      return <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)} layout="none">
+      return <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)} premountFor={FPS} layout="none">
         <AbsoluteFill><Shot src={img} t={(f - from) / FPS} dur={e - s} from={{ ...a, ...(extra.from || {}) }} to={{ ...b, ...(extra.to || {}) }} ease={ease} {...extra} /></AbsoluteFill>
       </Sequence>;
     })}

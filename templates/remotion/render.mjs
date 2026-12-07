@@ -7,12 +7,25 @@ import { renderMedia, selectComposition } from '@remotion/renderer';
 import { execFileSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
+import { createHash } from 'crypto';
+import { readdirSync, statSync } from 'fs';
 const CUT = JSON.parse(readFileSync('src/cut.json', 'utf8'));
 const scale = +(process.argv[2] || 1), SEG = 600, total = Math.ceil(CUT.end * 30);
-const dir = `out/seg-${scale}x`; mkdirSync(dir, { recursive: true });
+const dir = `out/seg-${scale}x`;
+// a stamp of everything a frame depends on: the cut, the engine code, every shot's layers. When it changes, old
+// segments are thrown away so a fix is never hidden by a segment rendered before it.
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((x) => x.isDirectory() ? walk(path.join(d, x.name)) : [path.join(d, x.name)]);
+const stampOf = () => { const h = createHash('sha1');
+  for (const f of walk('src').sort()) h.update(f + readFileSync(f));
+  for (const f of walk('public').sort()) h.update(f + statSync(f).mtimeMs);
+  return h.digest('hex'); };
+const stamp = stampOf(), stampFile = `${dir}/stamp.txt`;
+if (existsSync(dir) && (!existsSync(stampFile) || readFileSync(stampFile, 'utf8') !== stamp)) { rmSync(dir, { recursive: true, force: true }); console.log('changes since the last render: re-rendering every segment'); }
+mkdirSync(dir, { recursive: true }); writeFileSync(stampFile, stamp);
 const pad = (n) => String(n).padStart(5, '0');
 const PY = process.env.PY || path.join(process.env.HOME, '.inkcast/venv/bin/python');
 const FLICK = process.env.FLICKER || path.join(process.env.HOME, '.claude/skills/inkcast/scripts/flicker.py');
+if (!process.env.NOFLASH && !existsSync(FLICK)) console.warn(`WARNING flash check is OFF: ${FLICK} not found. Install the skill or set FLICKER=/path/to/flicker.py`);
 const flashes = (f) => (process.env.NOFLASH || !existsSync(FLICK)) ? 0 : +execFileSync(PY, [FLICK, f]).toString().split('\n')[0].split(',')[1].trim().split(' ')[0];
 const segs = []; for (let s = 0; s < total; s += SEG) segs.push([s, Math.min(s + SEG, total) - 1]);
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
