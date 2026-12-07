@@ -24,7 +24,7 @@ if (existsSync(dir) && (!existsSync(stampFile) || readFileSync(stampFile, 'utf8'
 mkdirSync(dir, { recursive: true }); writeFileSync(stampFile, stamp);
 const pad = (n) => String(n).padStart(5, '0');
 const PY = process.env.PY || path.join(process.env.HOME, '.inkcast/venv/bin/python');
-const FLICK = process.env.FLICKER || path.join(process.env.HOME, '.claude/skills/inkcast/scripts/flicker.py');
+const FLICK = process.env.FLICKER || (existsSync('.flicker') && readFileSync('.flicker', 'utf8').trim()) || path.join(process.env.HOME, '.claude/skills/inkcast/scripts/flicker.py');
 if (!process.env.NOFLASH && !existsSync(FLICK)) console.warn(`WARNING flash check is OFF: ${FLICK} not found. Install the skill or set FLICKER=/path/to/flicker.py`);
 // planned hits (muzzle flashes and camera shakes from cut.txt) are not glitches: their frames are left out of the count
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);

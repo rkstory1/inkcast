@@ -88,3 +88,15 @@ the GPU: a black frame, then a frame without the character. `Video.tsx` mounts e
 render.mjs warns when it cannot find flicker.py instead of passing silently.
 render.mjs leaves the planned flashes and shakes out of its count, so a segment with a real glitch is retried up to
 4 times. flicker.py on the final file still lists the planned shakes: compare the times with the shake lines in cut.txt.
+
+## First independent run (Frisbee short, Dec 2026): what a newcomer tripped on
+- A voice-only short: finish.sh now delays the voice by the cut's lead when there is no mix.wav. Before, the voice
+  ran 0.25 s ahead of the captions.
+- `setup.sh new` now starts every file empty with the demo in `example/`. Before, the demo's sfx.txt broke mix.py
+  and its cut.txt or script could be used by mistake.
+- Driving ChatGPT: counting pictures stops working after about 3 (older ones leave the page). scripts/chatgpt.js
+  spots new pictures by address and has amStop() so two loops never save under the wrong name.
+- A cue word matched an earlier "he": use a rarer word or `he#2`.
+- A thrown disc against the sky smeared into a streak on a crane: `{"depth":0.4}` or a small move.
+- YuNet found faces in 1 of 8 drawn frames there: aim `face` with `{"at":[x,y]}` when layers.py says no face.
+- OpenCV printed a WARN line per frame that hid layers.py's own warnings: it is quiet now.

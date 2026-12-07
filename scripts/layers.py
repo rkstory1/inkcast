@@ -13,6 +13,7 @@ Writes into out_dir:
 Everything runs offline on the CPU: about 20 to 40 s a frame on an M-series Mac.
 """
 import json, os, subprocess, sys, argparse
+os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")   # OpenCV's per-frame WARN lines hid our own warnings
 import numpy as np, cv2, onnxruntime as ort
 
 HOME = os.path.expanduser(os.environ.get('INKCAST_KIT', '~/.inkcast'))
@@ -102,7 +103,7 @@ def fill(img, hole):
 
 def find_faces(bgr):
     """Every face in the picture, biggest first, as [x, y, size] fractions of the picture (x, y = the face's centre,
-    size = its width). YuNet (models/yunet.onnx, 230 KB) was trained on photos but finds these drawn faces too; extreme
+    size = its width). YuNet (models/yunet.onnx, 230 KB) was trained on photos and finds some drawn faces, not all (1 in 8 in one test); extreme
     close-ups (one eye, a mouth) find none, and the engine then aims at the upper middle of the cut-out."""
     f = os.path.join(M, 'yunet.onnx')
     if not os.path.exists(f): return []
@@ -192,6 +193,8 @@ def main():
         info['faces'] = faces
         if faces: info['char']['face'] = faces[0][:2]
         elif (ys.max() - ys.min()) > 0.75 * h: info['char']['face'] = [float(xs.mean() / w), 0.4]
+        if not faces: print(f'no face found in {a.image}: `face` and `facein` aim at a guess. If the shot needs the face, '
+                            'aim it in cut.txt with {"at":[x,y]} (fractions of the picture).', flush=True)
     json.dump(info, open(os.path.join(a.out, 'layers.json'), 'w'), indent=1)
     print(json.dumps(info))
 

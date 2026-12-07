@@ -14,6 +14,6 @@ Sources: Wikipedia "Frank Eaton", National Cowboy Museum, True West (2016).
 ## Settings
 - Altered or synthetic content: Yes (the pictures and voice are made with AI tools).
 - Made for kids: No. Category: Film & Animation or Education.
-- Captions: upload captions.srt from the render folder.
+- Captions: burned into the video, so no caption file is needed.
 
 Last line of the description, if the channel discloses: Images made with AI tools; story checked against the sources above.

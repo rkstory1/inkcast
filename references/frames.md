@@ -28,7 +28,12 @@ and one of the good frames as a reference picture.
 
 ## Saving
 Save each as `frames/NN.png` at full size (about 940x1670 from ChatGPT; layers.py sharpens it 2x). With Claude in
-Chrome, read the image's blob URL from the page and save it with a download link, then move it from Downloads.
+Chrome, paste `scripts/chatgpt.js` into the chat's tab with the JavaScript tool (paste the text; the page blocks
+eval). Then for each frame: `amSend("Same style and same cast. Tall vertical portrait image. Frame NN: ...")`, then
+`await amNext("NN")`, which waits for a picture the page has not seen and saves `~/Downloads/ink-NN.png`. Move it to
+`frames/NN.png`. One frame at a time, one loop only: call `amStop()` before restarting, or an old loop that was
+waiting saves the next picture under its own name. ChatGPT keeps only about three pictures in the page, so the
+helpers tell pictures apart by address, never by counting. A refusal or a question back comes as text: read the chat.
 Check every 6 to 8 frames on a sheet: faces, ages and clothes the same, no text, no extra fingers on close-up hands.
 Regenerate a broken frame in the same chat ("Frame NN again: ..."). Check the size of every download: a wide or square one goes back with "Redraw Frame NN as a tall vertical portrait image (2:3), same scene, same style."
 

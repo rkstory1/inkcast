@@ -1,6 +1,10 @@
 # The script
 
 ## The shape (about 60 to 90 seconds, 170 to 260 words)
+
+A short short (20 to 35 s, 60 to 90 words, 8 to 12 frames, 14 to 20 shots): keep four beats only, the cold open
+with the act, one line of the grind, the reveal, the twist. Cut the mentor and the test. The cold open still lands in
+the first 3 seconds.
 1. **Cold open** (0 to 6 s): place and year, then the act. "Kansas, 1868. Six riders stop outside a small farmhouse.
    And they shoot a man dead, right on his own porch." No "did you know", no intro, no channel name.
 2. **The wound**: who saw it, how young. "His son is eight years old. He sees all of it."

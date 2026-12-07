@@ -101,6 +101,15 @@ new() {
   mkdir -p "$D/remotion"; (cd "$SKILL/templates/remotion" && tar cf - --exclude node_modules --exclude out --exclude public --exclude .remotion --exclude package-lock.json .) | (cd "$D/remotion" && tar xf -)
   ln -s "$KIT/node_modules" "$D/remotion/node_modules"
   mkdir -p "$D/remotion/public/shots"
+  echo "$SKILL/scripts/flicker.py" > "$D/remotion/.flicker"   # render.mjs finds the flash check here, wherever the skill lives
+  # the demo's files go to example/, and the short starts with empty ones, so no step quietly uses Pistol Pete
+  mkdir -p "$D/example/voice"
+  for f in brief.md cut.txt frames.md script.md upload.md sfx.txt voice/script.txt; do
+    [ -f "$D/$f" ] && mv "$D/$f" "$D/example/$f"
+  done
+  for f in brief.md frames.md script.md upload.md; do echo "# $NAME: $f (the demo's version is in example/$f)" > "$D/$f"; done
+  printf '# one shot per line: <frame> <move> <cue word> [json extras]. The demo cut is in example/cut.txt\n' > "$D/cut.txt"
+  cp "$SKILL/templates/project/sfx.txt" "$D/sfx.txt"; : > "$D/voice/script.txt"
   echo "$D"
 }
 

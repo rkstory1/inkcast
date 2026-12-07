@@ -60,11 +60,14 @@ drives it), or any image tool they paste results from. A short needs 30 to 45 pi
 ## Step 1. Pitch (gate)
 
 Read `references/story.md`. In short:
-1. `bash SKILL/scripts/setup.sh new 001-short-story` makes the folder from `templates/project/`.
+1. `bash SKILL/scripts/setup.sh new 001-short-story` makes the folder. Its files start empty; the demo's filled-in
+   versions sit in `example/` to copy the format from. Write every file fresh: nothing of the demo's is used.
 2. The story: one real person, one terrible or impossible moment, a long build (training, waiting, planning), a
    payoff, and a modern twist the viewer can check today. History, crime, war, sport, survival.
    `PY SKILL/scripts/ytsearch.py "topic"` shows whether big channels told it recently; pick another if so.
 3. Show: the story in two lines, **3 titles** (searched for copies), and **the first spoken line**. Wait.
+   A title gives the answer away when it states the twist or the outcome ("The man buried in a Frisbee"): name the
+   situation or the question instead ("He invented the Frisbee. Then he became one.").
 
 ## Step 2. Script (gate)
 
@@ -73,14 +76,15 @@ the first 6 seconds) - the **wound** (who saw it, how young) - the **vow or ment
 the **grind** (short sentences, "Every day. For years.") - the **test** in public - the **name** (the reveal of who
 they became) - the **hunt or payoff** - **the honest line** ("That's his story. Historians never found the proof.",
 whenever the record is thin) - the **twist** that lands in the present - the last line calls back to the first image.
-170 to 260 words, numbers written as spoken, every fact checked at a source and logged in `brief.md`. Write
+170 to 260 words for a 60 to 90 s short (a 20 to 35 s short: 60 to 90 words, see script.md), numbers written as spoken, every fact checked at a source and logged in `brief.md`. Write
 `script.md` and `voice/script.txt` (the spoken words only). Show it; ask for the user's edits.
 
 ## Step 3. Voice (gate)
 
 Say the cost first: about 1 ElevenLabs credit per character (a short is 1,000 to 1,500). Use a deep, warm history
-storyteller voice, one take of the whole script, `eleven_v3`/`v4`. With the ElevenLabs connector: one generation of
-voice/script.txt, two takes, keep the tighter one. Or the user's own recording. Save it as `voice/take.mp3`, then:
+storyteller voice, one generation of the whole of voice/script.txt with `eleven_v4` (the connector's default; v3 is
+fine too). One generation is enough; make a second only if the first stumbles, and keep the tighter one. Or the
+user's own recording. Save it as `voice/take.mp3`, then:
 ```
 PY SKILL/scripts/voice.py          # -> voice/voice.mp3 (pauses tightened, 1.06x) + voice/words.json (every word's time)
 cp voice/voice.mp3 remotion/public/voice.mp3
@@ -92,18 +96,21 @@ Check the "not matched" list it prints: names Whisper misheard are fine (the scr
 Read `references/frames.md`. Write `frames.md`: one STYLE paragraph, one CAST list (every recurring person with
 fixed hair, clothes and age), then one line per frame. In the user's image model, open **one new chat**, send the
 style, the cast and frame 01 together, then each next frame as `Same style and same cast. Frame NN: ...`. One chat
-keeps faces and colours consistent. Save each picture as `frames/NN.png` (9:16).
+keeps faces and colours consistent. Save each picture as `frames/NN.png` (9:16). In ChatGPT with Claude in Chrome,
+paste `scripts/chatgpt.js` into the page once (it sends a frame, waits, and saves `ink-NN.png` to Downloads), then
+drive one frame at a time; frames.md says how.
 - **Look gate:** frames 01 to 03, shown as a sheet (`PY SKILL/scripts/sheet.py out.jpg frames/*.png`). "Is this
   the look?" Fix the STYLE paragraph, not single frames, until it is.
 - Plan about one frame per 2 seconds of voice; the cut uses most frames twice (a wide, then its face).
 - Each frame: one clear subject, room around them (the camera will crop), light from one side, a blurred foreground
   object in about one frame of four, no text in the picture.
-Then split every frame into layers (about 5 s each):
+Then split every frame into layers (about 10 s a frame on an Apple Silicon Mac, longer when it falls back to BiRefNet):
 ```
 bash SKILL/scripts/layers.sh       # frames/NN.png -> remotion/public/shots/NN/ (cut-out, filled set, depth maps)
 ```
 A frame with no person to cut out (a landscape, a book, hats on a fence): `LAYER_ARGS=--no-char bash SKILL/scripts/layers.sh NN`
-and give that shot `{"noChar":true}` in cut.txt.
+and give that shot `{"noChar":true}` in cut.txt. Read what layers.sh prints: a WARNING line (a wide picture, a
+cut-out that covers most of the frame, a patchy cut-out) means that frame needs a fix before the cut.
 
 ## Step 6. Cut
 
@@ -116,9 +123,12 @@ Read `references/camera.md`. The cut is `cut.txt`, one shot per line, placed on 
 Moves: `push pushfast pull reveal orbitL orbitR rise drop truckL truckR face facein low tilt hold`. Rules: a new shot
 every 1 to 2.5 s (about 1.3 s on average), a different move than the shot before, `pushfast` + shake on every hit
 word, `face` or `facein` on emotion words, a wide (`pull`, `rise`) to open each new place.
+The cue is the **next** time that word is spoken, so a short word can land too early: "He" after "So he works"
+matches that "he". Pick a rarer word, or write `he#2` for the second time it is spoken from there.
 ```
 PY SKILL/scripts/cut.py                                 # -> remotion/src/cut.json; prints each shot's length
-cd remotion && node still.mjs Video out/s $(seq 0.3 1.3 70) && PY SKILL/scripts/sheet.py out/s.jpg out/s/*.jpg --cols 8
+END=$(PY -c "import json;print(json.load(open('remotion/src/cut.json'))['end'])")   # the short's length
+cd remotion && node still.mjs Video out/s $(seq 0.3 1.3 $END) && PY SKILL/scripts/sheet.py out/s.jpg out/s/*.jpg --cols 8
 ```
 Read every sheet at full size. Fix: a face cut by the frame edge, a stretched or smeared edge, the blurry fill behind a
 character showing too long (use a smaller move), a caption over a face, two shots in a row that look the same.
@@ -129,8 +139,10 @@ Live preview: `cd remotion && npx remotion studio`.
 Read `references/sound.md`. One cinematic track (tense strings or a western/epic bed, whatever fits), far under the
 voice (-14 LUFS overall, music about -24), plus a few effects only on hits: a gunshot, a whoosh on a fast push, a
 crowd roar. Quiet: viewers complain loudly about harsh effects. No audio ships with the skill; ask the user for
-tracks they have the rights to. `PY SKILL/scripts/mix.py music.mp3 [sfx.txt]` writes `remotion/public/mix.wav`;
-re-run cut.py so the preview plays the mix.
+tracks they have the rights to (their library, Epidemic Sound, YouTube Audio Library). If they have none, the gate is
+"voice only, OK?", and the short still runs mix.py with no music (it levels the voice to -14 LUFS).
+`PY SKILL/scripts/mix.py [music.mp3] [sfx.txt]` writes `remotion/public/mix.wav` (sfx.txt is read by itself when it
+has uncommented lines); re-run cut.py so the preview plays the mix.
 
 ## Step 8. Render
 
@@ -167,6 +179,7 @@ and uploads it. Settings: not made for kids; altered or synthetic content: yes (
 | `scripts/layers.py`, `layers.sh` | one picture -> cut-out character, LaMa-filled set, depth maps, layers.json |
 | `scripts/voice.py` | the paced voice + every script word's time (faster-whisper) |
 | `scripts/cut.py` | cut.txt on the spoken words -> remotion/src/cut.json |
+| `scripts/chatgpt.js` | page helpers to send frames to ChatGPT and save each picture (Claude in Chrome) |
 | `scripts/sheet.py`, `mix.py`, `finish.sh`, `ytsearch.py` | contact sheets; the ducked mix; final files; YouTube search |
 | `templates/remotion/src/engine/shot.tsx` | the 3D shot: set and cast meshes on their depth maps, the camera, aim, shake, flash, grade, grain |
 | `templates/remotion/src/engine/moves.ts` | the named camera moves (add your own) |

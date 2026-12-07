@@ -3,7 +3,8 @@ cut.txt, one shot per line:   <frame> <move> <cue word> [json extras]
   01 push Kansas                      frame 01 starts on the word "Kansas" with a slow push-in
   04 pushfast shoot {"shake":[[.2,1.4]],"flash":[.2]}     extras go straight to <Shot> (times in shot seconds)
   07 face sees+.4                     "+.4" starts the shot 0.4 s after the word starts (use - for before)
-The cue is the next time that word is spoken after the previous shot's cue. '#' starts a comment. A frame can be used
+The cue is the next time that word is spoken after the previous shot's cue, so a short word ("he", "the") can
+land earlier than meant: "he#2" skips to the second time it is spoken from there. A '#' after a space starts a comment. A frame can be used
 by several shots (a wide, then its face). Each shot runs until the next one starts; the last runs TAIL s past the
 voice. Prints every shot's length: aim for 1 to 2.5 s (the style cuts about every 1.3 s)."""
 import json, re, sys, os, subprocess
@@ -12,7 +13,7 @@ def norm(w): return re.sub(r"[^a-z0-9]", '', w.lower())
 TAIL = float(os.environ.get('TAIL', '1.2')); LEAD = float(os.environ.get('LEAD', '0.25'))
 shots, wi = [], 0
 for ln, line in enumerate(open('cut.txt'), 1):
-    line = line.split('#')[0].strip() if not line.strip().startswith('{') else line.strip()
+    line = re.split(r'(?:^|\s)#', line)[0].strip() if not line.strip().startswith('{') else line.strip()
     if not line: continue
     m = re.match(r'(\S+)\s+(\S+)\s+(\S+)\s*(\{.*\})?$', line)
     if not m: sys.exit(f'cut.txt line {ln}: cannot read "{line}"')
@@ -20,9 +21,13 @@ for ln, line in enumerate(open('cut.txt'), 1):
     off = 0.0
     mo = re.match(r'(.+?)([+-]\d*\.?\d+)$', cue)
     if mo: cue, off = mo.group(1), float(mo.group(2))
+    nth = 1
+    mn = re.match(r'(.+)#(\d+)$', cue)
+    if mn: cue, nth = mn.group(1), int(mn.group(2))
     if cue == '^': t = 0.0
     else:
-        k = next((i for i in range(wi, len(words)) if norm(words[i]['w']) == norm(cue)), None)
+        hits = [i for i in range(wi, len(words)) if norm(words[i]['w']) == norm(cue)]
+        k = hits[nth - 1] if len(hits) >= nth else None
         if k is None: sys.exit(f'cut.txt line {ln}: "{cue}" is not spoken after word {wi} ({words[wi]["w"] if wi < len(words) else "end"})')
         wi = k + 1; t = words[k]['s'] + LEAD + off
     sh = {'img': img, 'move': move, 's': round(max(0, t), 3)}

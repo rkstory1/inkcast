@@ -18,7 +18,7 @@ set. At the start of a move the camera sees exactly the picture; as it moves, th
 | `orbitL` / `orbitR` | two people, a standoff, a moment of decision (3.5 degrees, never more than 5) |
 | `rise` / `drop` | crane up for hope or scale, down for defeat |
 | `truckL` / `truckR` | a sideways slide: travel, montage, passing time, foreground objects |
-| `face` | the close-up on the cut-out's face (it finds the face by itself) |
+| `face` | the close-up on the cut-out's face (YuNet finds a face in some drawings, not all: when layers.py says "no face found", aim it with `{"at":[x,y]}`) |
 | `facein` | a slow zoom from the frame into the face: a realisation, a vow |
 | `low` | a heroic push with a slight tilt: a reveal of power |
 | `tilt` | a dutch drift: unease, weight, fear |
@@ -43,3 +43,6 @@ the depth map is wrong), `{"drift":2}` (a nervous hand-held feel).
   the edges into streaks. Add lens `zoom` for punch instead.
 - Orbits under 5 degrees: past that, faces stretch like rubber.
 - Long slow moves on a character show the painted-in hole behind them: keep those shots under 2.5 s, or use `face`.
+- An object against open sky (a thrown disc, a bird, a plane): `rise`, `drop`, `pull` and big pushes stretch it into a
+  dark streak, because the depth map puts it far away with the sky. Give the shot `{"depth":0.4}` (0.3 to 0.5) or a
+  small move (`hold`, `push`).
