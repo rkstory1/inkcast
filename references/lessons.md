@@ -11,6 +11,8 @@
 - Dec 2026: ChatGPT keeps a hidden Stop button in the page, so "a Stop button exists" read as busy forever. Only a
   visible one counts (offsetParent not null). It also sometimes shows two pictures and asks "Which image do you like
   more?": those have an empty alt, so big blob pictures count as new pictures too. Pick one, then the queue goes on.
+- Keep the ChatGPT tab in front. When Claude opened a second ChatGPT tab, the first one went to the background and
+  stopped drawing for 40 minutes; it went on the moment it was in front again. One chat, one tab, at a time.
 
 - ChatGPT refuses a child firing a gun ("guardrails"), and may answer "I can make it without him firing" with no
   picture. Imply it: the cans flying, a puff of smoke, the child seen from behind or watching. The script loop answers
