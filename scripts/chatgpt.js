@@ -13,10 +13,12 @@
 
 window.amSeen = window.amSeen || new Set();
 window.amRun = (window.amRun || 0) + 1;
-const amImgs = () => [...document.querySelectorAll('img[alt^="Generated image"]')].map((i) => i.src).filter(Boolean);
+// Pictures in an A/B "Which image do you like more?" pair have an empty alt, so big blob pictures count too (Dec 2026).
+const amImgs = () => [...new Set([...document.querySelectorAll('img[alt^="Generated image"], main img[src^="blob:"]')].filter((i) => i.alt.startsWith('Generated image') || i.naturalWidth > 500).map((i) => i.src).filter(Boolean))];
 amImgs().forEach((s) => amSeen.add(s.split('?')[0]));   // pictures already on the page are old ones
 
-window.amBusy = () => !!document.querySelector('form button[aria-label="Stop"], button[data-testid="stop-button"]');
+// Only a visible Stop button counts: ChatGPT now keeps a hidden one in the page (Dec 2026), which read as busy forever.
+window.amBusy = () => [...document.querySelectorAll('form button[aria-label="Stop"], button[data-testid="stop-button"]')].some((b) => b.offsetParent !== null);
 
 window.amSend = (text) => {
   const box = document.querySelector('#prompt-textarea, div.ProseMirror[contenteditable="true"]');

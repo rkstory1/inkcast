@@ -8,6 +8,9 @@
   object with keys "03" ... "38" lists "10" to "38" first (they look like integers), so frames went out of order.
 - ChatGPT's page only keeps the messages near the scroll position in the DOM: scroll the chat to the bottom before
   counting images.
+- Dec 2026: ChatGPT keeps a hidden Stop button in the page, so "a Stop button exists" read as busy forever. Only a
+  visible one counts (offsetParent not null). It also sometimes shows two pictures and asks "Which image do you like
+  more?": those have an empty alt, so big blob pictures count as new pictures too. Pick one, then the queue goes on.
 
 - ChatGPT refuses a child firing a gun ("guardrails"), and may answer "I can make it without him firing" with no
   picture. Imply it: the cans flying, a puff of smoke, the child seen from behind or watching. The script loop answers
